@@ -64,9 +64,9 @@ for tool in gh jq ruby sha256sum; do
 done
 
 if [ -n "${VERIFY_DIR:-}" ]; then
+  [ ! -e "$VERIFY_DIR" ] && [ ! -L "$VERIFY_DIR" ] || die "VERIFY_DIR already exists"
+  mkdir -- "$VERIFY_DIR" || die "cannot create VERIFY_DIR"
   WORK="$VERIFY_DIR"
-  [ ! -e "$WORK" ] || die "VERIFY_DIR already exists"
-  mkdir -p -- "$WORK"
 else
   WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/verify-formula.XXXXXX")"
 fi
