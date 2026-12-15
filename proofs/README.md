@@ -25,3 +25,7 @@ Run: `lean proofs/Cleanup.lean`; `bash tests/local-ci.test.sh`; `bash tests/veri
 | Migration/pilot samples, legacy probes and mutation harness | Scope inventory; not production entry points | Independent end-to-end proofs or replay against consumer repos |
 
 Run `lean proofs/Triples.lean` and `python3 proofs/semver-test.py`. Lean version used: 4.19.0.
+
+## Local CI stage sequencing
+
+`StageTrace.lean` checks four propositions for arbitrarily long abstract step lists: offline never attempts success signoff, attempted success is eligible, rejection blocks later attempts, and an entirely eligible sequence yields the entire sequence. The executable check `python3 proofs/stage-replay.py` runs the actual runner-loop text and posting functions with instrumented observation boundaries. On main at `14d0a966`, all 2,050 two-stage combinations matched the independent rules: clean/dirty and HEAD unchanged/moved at each observation, stage success/failure, both modes, plus posting failure with eligible stages. The test checks exit status and exact attempted create/fail call order; all external calls are local shims. Proof and replay cover snapshots and attempted statuses, not filesystem changes between observations, real GitHub delivery, or arbitrary Bash.
