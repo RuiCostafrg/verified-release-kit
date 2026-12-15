@@ -11,3 +11,17 @@ Existing offline native suites: local CI 39/39; formula verifier 29/29 before an
 Remaining boundaries: trusted stage scripts can change process state; pre/post checks do not prove a filesystem remained unchanged between observations. Formula provenance authenticates its producer, not Ruby behavior. Real GitHub attestation, Homebrew installation and macOS were not exercised. Migration patches are proposed snapshots, not active consumers or proofs of those repositories.
 
 Run: `lean proofs/Cleanup.lean`; `bash tests/local-ci.test.sh`; `bash tests/verify-homebrew-formula.test.sh`.
+
+## Extended source-linked check
+
+`Triples.lean` checks irreflexivity, transitivity and equivalence to numeric radix ordering for the verifier's three decimal version components, after its input validation. The nine-digit bound on each lower component comes from the source regex. This is a deliberately bounded stable numeric version core, not full SemVer or a proof of the Bash parser. The companion differential test extracts the actual Bash function and compares 46,656 inputs to Python decimal tuple ordering (including leading zeros and 999999999).
+
+| Executable surface | Evidence | Not proved |
+| --- | --- | --- |
+| Formula verifier | Lean ownership and numeric order models; native offline suites and direct differential replay | Bash translation, Ruby behavior, GitHub attestations, filesystem races |
+| Local CI runner | Existing real-Git and mock-CLI suite | Bash state transitions, status delivery, transient work-tree changes |
+| Vendoring | Existing local-CI suite exercises copy and drift detection | File transfer and drift detection for arbitrary directory layouts |
+| Reusable workflow | Static review | Actions runtime, checkout outputs, artifact transfer |
+| Migration/pilot samples, legacy probes and mutation harness | Scope inventory; not production entry points | Independent end-to-end proofs or replay against consumer repos |
+
+Run `lean proofs/Triples.lean` and `python3 proofs/semver-test.py`. Lean version used: 4.19.0.
