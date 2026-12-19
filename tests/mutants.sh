@@ -19,7 +19,7 @@ problems=()
 
 # mutant NAME TEST FROM TO: replace FROM (which must occur exactly once) with TO.
 mutant() {
-  local name="$1" test="$2" from="$3" to="$4" rest mutated
+  local name="$1" test="$2" from="$3" to="$4" rest mutated output status
   [[ -z "$only" || "$name" == *"$only"* ]] || return 0
   rest="${original#*"$from"}"
   if [ "$rest" = "$original" ] || [ "${rest#*"$from"}" != "$rest" ]; then
@@ -33,12 +33,29 @@ mutant() {
   if ! bash -n "$work/local-ci.sh" 2>/dev/null; then
     problems+=("$name: mutant is not valid bash")
     printf 'INVALID   %s\n' "$name"
-  elif RUNNER="$work/local-ci.sh" "$here/local-ci.test.sh" "$test" >/dev/null 2>&1; then
-    problems+=("$name: survived — test '$test' still passes without the fix")
-    printf 'SURVIVED  %s\n' "$name"
   else
-    killed=$((killed + 1))
-    printf 'killed    %s  (by %s)\n' "$name" "$test"
+    # Ensure this exact test passes the original and fails the mutant. The
+    # runner exits nonzero for missing tests and setup errors as well.
+    output="$(RUNNER="$runner" "$here/local-ci.test.sh" "$test" 2>&1)"; status=$?
+    if [ "$status" -ne 0 ] || ! grep -Fxq -- "ok    $test" <<< "$output" ||
+       ! grep -Fxq -- '1 passed, 0 failed' <<< "$output"; then
+      problems+=("$name: baseline did not pass exactly one test named '$test'")
+      printf 'INVALID   %s\n' "$name"
+      return 0
+    fi
+    output="$(RUNNER="$work/local-ci.sh" "$here/local-ci.test.sh" "$test" 2>&1)"; status=$?
+    if [ "$status" -eq 1 ] && grep -Fxq -- "FAIL  $test" <<< "$output" &&
+       grep -Fxq -- '0 passed, 1 failed' <<< "$output"; then
+      killed=$((killed + 1))
+      printf 'killed    %s  (by %s)\n' "$name" "$test"
+    elif [ "$status" -eq 0 ] && grep -Fxq -- "ok    $test" <<< "$output" &&
+         grep -Fxq -- '1 passed, 0 failed' <<< "$output"; then
+      problems+=("$name: survived — test '$test' still passes without the fix")
+      printf 'SURVIVED  %s\n' "$name"
+    else
+      problems+=("$name: mutant did not run exactly one test named '$test'")
+      printf 'INVALID   %s\n' "$name"
+    fi
   fi
 }
 
@@ -136,3 +153,4 @@ if [ "${#problems[@]}" -ne 0 ]; then
   exit 1
 fi
 [ "$killed" -gt 0 ] || { echo "no mutants matched '$only'" >&2; exit 1; }
+
