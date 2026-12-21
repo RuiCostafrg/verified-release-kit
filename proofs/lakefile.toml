@@ -1,0 +1,14 @@
+name = "Verifier"
+defaultTargets = ["Audit"]
+
+[[lean_lib]]
+name = "Cleanup"
+
+[[lean_lib]]
+name = "StageTrace"
+
+[[lean_lib]]
+name = "Triples"
+
+[[lean_lib]]
+name = "Audit"

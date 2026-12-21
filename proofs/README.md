@@ -1,0 +1,9 @@
+# What the verification job checks
+
+Run `bash scripts/prove.sh` with PDD Kit 0.0.14, Lean 4.37.0, Bash, Python 3 and the verifier prerequisites. PDD Kit installs or checks its pinned Lean toolchain. Lake builds the models with warnings treated as failures. Audit.lean reports theorem dependencies.
+
+- **Directory ownership.** The cleanup model proves deletion requires successful creation, failed owned work is removed even after the keep flag was set, and a successful handoff is retained. The replay checks the real EXIT trap against 12 Lean decisions. The Bash fixtures exercise an existing directory, a dangling symlink, another creator winning mkdir, failure after acquisition and a verified handoff. A custom VERIFY_DIR must have an existing parent. Use a trusted parent where nobody can replace the directory after creation.
+- **Version ordering.** For three numeric components, Lean proves irreflexivity, transitivity and equivalence to radix ordering with the two lower fields below one billion. The verifier accepts up to nine digits per field. The replay compares the actual Bash function with decimal tuple order on 46,656 pairs including leading zeros and 999999999. This covers stable numeric cores only.
+- **Signoff.** For arbitrary lists of abstract steps, offline mode emits no success calls, every success is eligible, a rejected head stops progress and a wholly eligible online list succeeds. The replay runs the Bash loop and posting functions with local Git and GitHub shims. It compares exit status and ordered attempts against independent rules for 2,050 two-stage scenarios.
+
+These are proofs of models. The tests sample their correspondence to Bash. They assume trusted stage scripts and observation points, and do not establish filesystem race freedom, Bash semantics, remote status delivery or artifact provenance. The separate tests job runs both full offline suites and the mutation harness.

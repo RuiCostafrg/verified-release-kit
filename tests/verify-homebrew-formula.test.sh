@@ -255,6 +255,50 @@ t() {
 }
 
 # ── a valid candidate ────────────────────────────────────────────────────────
+test_verify_dir_preserves_existing_directory() {
+  local dir="$T/caller work"
+  mkdir "$dir"
+  echo owned > "$dir/sentinel"
+  run_verify VERIFY_DIR="$dir"
+  bad_exit; no_candidate; gh_silent; out_has "already exists"
+  grep -qx owned "$dir/sentinel" || _no "caller data was lost"
+}
+
+test_verify_dir_preserves_dangling_symlink() {
+  ln -s "$T/missing" "$T/link"
+  run_verify VERIFY_DIR="$T/link"
+  bad_exit; no_candidate; gh_silent; out_has "already exists"
+  [ -L "$T/link" ] || _no "caller link was lost"
+}
+
+test_verify_dir_lost_creation_race() {
+  # Simulate another creator winning after the existence check.
+  cat > "$T/bin/mkdir" <<'FAKE'
+#!/usr/bin/env bash
+/bin/mkdir -- "${@: -1}" || exit 2
+echo owned > "${@: -1}/sentinel"
+exit 1
+FAKE
+  chmod +x "$T/bin/mkdir"
+  run_verify VERIFY_DIR="$T/raced"
+  bad_exit; no_candidate; gh_silent; out_has "cannot create VERIFY_DIR"
+  grep -qx owned "$T/raced/sentinel" || _no "other creator's data was lost"
+}
+
+test_verify_dir_cleans_owned_work_on_failure() {
+  touch "$T/src_missing"
+  run_verify VERIFY_DIR="$T/new"
+  bad_exit; no_candidate; out_has "cannot access source repository"
+  [ ! -e "$T/new" ] || _no "owned directory survived failure"
+}
+
+test_verify_dir_keeps_verified_handoff() {
+  default_world 1.2.2 1.2.3
+  run_verify VERIFY_DIR="$T/new"
+  ok_exit; output_is candidate true
+  cmp -s "$T/new/verified/$FORMULA.rb" "$T/asset.rb" || _no "handoff missing"
+}
+
 
 test_valid_newer_release_is_a_candidate() {
   default_world 1.2.2 1.2.3
