@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash tests/verify-homebrew-formula.test.sh
+      - run: bash tests/local-ci.test.sh
+      - run: bash tests/mutants.sh
+  pdd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
+        id: tools
+        with:
+          path: ~/.cache/pdd-tools
+          key: pdd-linux-x64-${{ hashFiles('scripts/setup-pdd.sh') }}
+      - run: bash scripts/setup-pdd.sh
+        env:
+          CACHE_HIT: ${{ steps.tools.outputs.cache-hit }}
+      - run: bash scripts/prove.sh

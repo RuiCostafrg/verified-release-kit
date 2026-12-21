@@ -1,4 +1,4 @@
-import Lean
+import Std
 
 -- Mirrors semver_gt after the verifier has validated three decimal fields.
 def gtCore (a b c x y z : Nat) : Prop :=

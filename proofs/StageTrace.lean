@@ -1,4 +1,4 @@
-import Lean
+import Std
 
 namespace StageTrace
 structure Step where
@@ -48,7 +48,7 @@ theorem successful_prefix (xs : List Step)
   induction xs with
   | nil => rfl
   | cons first rest ih =>
-    rw [successes, if_pos (h first (by simp))]
-    simp only [Bool.false_eq_true, if_false, List.cons.injEq, true_and]
+    rw [successes, ite_eq_left (h first (by simp))]
+    simp only [Bool.false_eq_true, ite_false, List.cons.injEq, true_and]
     exact ih (fun s hs => h s (by simp [hs]))
 end StageTrace
