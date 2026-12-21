@@ -76,7 +76,7 @@ patch is not pushed.
 - A written proposal for a reusable workflow: inputs, permissions, the
   provenance checks it performs, and the approval gate.
 - What `homebrew-tap` and `homebrew-oximut` would change to adopt it, and the
-  risks.
+  risks. (`homebrew-oximut` was archived on 2026-12-21.)
 
 **Acceptance:** a document only. No workflow is added to any live repository.
 
