@@ -96,8 +96,12 @@ content before using it. Tap CI should still validate installation. The
 attestation authenticates the formula bytes and their origin, while
 `ruby -c` checks their syntax.
 
-The private `homebrew-oximut` tap currently smoke-tests a source-install
-formula and verifies source identity. It would need a compatible published
+**Update, 2026-12-21:** `homebrew-oximut` is archived, so it will not adopt this
+workflow. `homebrew-tap` ships oximut instead. The assessment below is kept as a
+record.
+
+The private `homebrew-oximut` tap smoke-tested a source-install
+formula and verified source identity. It would need a compatible published
 formula asset and provenance policy before using this verifier. Keep its
 candidate sandbox and source identity checks. Review private source
 attestation access and environment approval support before treating that

@@ -26,6 +26,10 @@ byte-identical to the versions above. oximut `62c08df` still has no copy.
 The other eight tips match the table. The line references in the drift
 report therefore also apply at the refresh date.
 
+On 2026-12-21, `homebrew-oximut` was archived and is now read-only. Its formula
+had stayed at oximut 1.1.0, while `homebrew-tap` ships oximut 2.3.0. The survey
+entries for it below are kept as a record.
+
 The local checkouts were read with `--no-optional-locks` and not changed.
 The local typescript-crap and dotnet-crap checkouts hold
 the same `local-ci.sh` bytes as their `origin/main`. The local fantastic-pi-mobile
@@ -159,7 +163,7 @@ already drifted from each other; see [DRIFT.md D13](DRIFT.md#d13). When this
 was surveyed, the 2026-11-13 07:59 UTC run had `publish-dotnet-crap` waiting
 for approval. This work did not touch it.
 
-**homebrew-oximut** (private): no sync workflow. `ci.yml` installs and smoke-tests
+**homebrew-oximut** (private, archived 2026-12-21): no sync workflow. `ci.yml` installs and smoke-tests
 the tap checkout. Its scripts are near-copies of oximut's:
 
 | Script | homebrew-oximut | oximut | Diff lines |
